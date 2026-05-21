@@ -1,0 +1,25 @@
+category,period,sales_m
+Electronics,Pre-COVID,320
+Clothing,Pre-COVID,210
+Groceries,Pre-COVID,180
+Home & Garden,Pre-COVID,150
+Health & Beauty,Pre-COVID,130
+Sports,Pre-COVID,100
+Books,Pre-COVID,80
+Toys,Pre-COVID,70
+Electronics,COVID Peak,380
+Clothing,COVID Peak,160
+Groceries,COVID Peak,310
+Home & Garden,COVID Peak,200
+Health & Beauty,COVID Peak,260
+Sports,COVID Peak,140
+Books,COVID Peak,110
+Toys,COVID Peak,95
+Electronics,Recovery,360
+Clothing,Recovery,230
+Groceries,Recovery,250
+Home & Garden,Recovery,180
+Health & Beauty,Recovery,210
+Sports,Recovery,160
+Books,Recovery,95
+Toys,Recovery,85

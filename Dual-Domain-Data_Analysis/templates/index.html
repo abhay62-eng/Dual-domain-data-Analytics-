@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Capstone Analytics Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+  :root{
+    --bg:#0f1117; --card:#1a1d27; --card2:#20243a;
+    --p1:#6c63ff; --p2:#ff6584; --p3:#43e97b;
+    --p4:#f7971e; --text:#e0e0e0; --muted:#7a7f9a;
+    --border:#2a2d3e; --radius:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;min-height:100vh}
+
+  /* ── NAV ── */
+  nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;
+      background:rgba(26,29,39,0.95);backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+  .logo{font-size:1.2rem;font-weight:700;letter-spacing:-0.5px}
+  .logo span{color:var(--p1)}
+  .nav-tabs{display:flex;gap:0.5rem}
+  .tab-btn{padding:0.5rem 1.2rem;border-radius:8px;border:1px solid var(--border);
+           background:transparent;color:var(--muted);cursor:pointer;font-family:inherit;
+           font-size:0.85rem;font-weight:500;transition:all .25s}
+  .tab-btn.active,.tab-btn:hover{background:var(--p1);border-color:var(--p1);color:#fff}
+  .tab-btn.covid.active,.tab-btn.covid:hover{background:var(--p2);border-color:var(--p2)}
+
+  /* ── MAIN ── */
+  main{max-width:1400px;margin:0 auto;padding:2rem}
+
+  /* ── HERO ── */
+  .hero{text-align:center;padding:2.5rem 0 2rem;position:relative}
+  .hero h1{font-size:2.4rem;font-weight:700;letter-spacing:-1px;margin-bottom:.5rem}
+  .hero h1 em{font-style:normal;
+    background:linear-gradient(90deg,var(--p1),var(--p2));-webkit-background-clip:text;
+    -webkit-text-fill-color:transparent}
+  .hero p{color:var(--muted);font-size:0.95rem}
+  .badge{display:inline-block;margin:.3rem .2rem;padding:.2rem .7rem;border-radius:20px;
+         font-size:.7rem;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+  .badge.ecom{background:rgba(108,99,255,.15);color:var(--p1);border:1px solid rgba(108,99,255,.3)}
+  .badge.covid{background:rgba(255,101,132,.15);color:var(--p2);border:1px solid rgba(255,101,132,.3)}
+
+  /* ── KPI GRID ── */
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem;margin:1.5rem 0}
+  .kpi-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+            padding:1.2rem;position:relative;overflow:hidden;transition:transform .2s}
+  .kpi-card:hover{transform:translateY(-2px)}
+  .kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+                    background:linear-gradient(90deg,var(--p1),var(--p2))}
+  .kpi-card.covid-kpi::before{background:linear-gradient(90deg,var(--p2),var(--p4))}
+  .kpi-label{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:.4rem}
+  .kpi-value{font-size:1.45rem;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--text)}
+
+  /* ── SECTION ── */
+  .section{display:none}
+  .section.active{display:block}
+  .section-title{font-size:1.1rem;font-weight:600;margin:2rem 0 1rem;
+                 display:flex;align-items:center;gap:.5rem}
+  .section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+  /* ── CHART GRID ── */
+  .chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:1.2rem}
+  .chart-grid.wide{grid-template-columns:1fr}
+  .chart-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+              padding:1.2rem;transition:box-shadow .2s}
+  .chart-card:hover{box-shadow:0 8px 30px rgba(0,0,0,.4)}
+  .chart-card img{width:100%;border-radius:8px;display:block}
+  .chart-title{font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:.8rem;
+               text-transform:uppercase;letter-spacing:.6px}
+
+  /* ── LOADER ── */
+  .loader{text-align:center;padding:4rem;color:var(--muted)}
+  .spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--p1);
+           border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 1rem}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ── FOOTER ── */
+  footer{text-align:center;padding:2rem;color:var(--muted);font-size:.8rem;border-top:1px solid var(--border)}
+  footer strong{color:var(--p1)}
+
+  /* ── ANIMATIONS ── */
+  .fade-in{animation:fadeIn .4s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Data<span>Scope</span> Pro</div>
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('ecom',this)">🛒 E-commerce</button>
+    <button class="tab-btn covid" onclick="switchTab('covid',this)">🦠 COVID-19</button>
+  </div>
+</nav>
+
+<main>
+  <!-- HERO -->
+  <div class="hero">
+    <h1>Dual-Domain <em>Analytics Dashboard</em></h1>
+    <p>Capstone Project · Python · Pandas · NumPy · Matplotlib · Seaborn · Flask</p>
+    <div style="margin-top:.8rem">
+      <span class="badge ecom">E-commerce Analytics</span>
+      <span class="badge covid">COVID-19 Health Data</span>
+    </div>
+  </div>
+
+  <!-- E-COMMERCE SECTION -->
+  <div id="ecom-section" class="section active">
+    <div id="ecom-loader" class="loader">
+      <div class="spinner"></div>
+      <p>Generating charts with Matplotlib & Seaborn…</p>
+    </div>
+    <div id="ecom-content" style="display:none" class="fade-in">
+      <div class="section-title">📊 Key Performance Indicators</div>
+      <div id="ecom-kpis" class="kpi-grid"></div>
+
+      <div class="section-title">📈 Sales Analysis</div>
+      <div class="chart-grid">
+        <div class="chart-card"><div class="chart-title">Sales by Category</div><img id="c-category"/></div>
+        <div class="chart-card"><div class="chart-title">Category Share</div><img id="c-pie"/></div>
+      </div>
+
+      <div class="section-title">📅 Trends & Patterns</div>
+      <div class="chart-grid wide">
+        <div class="chart-card"><div class="chart-title">Monthly Sales & Profit Trend</div><img id="c-trend"/></div>
+      </div>
+
+      <div class="section-title">🗺️ Regional & Correlations</div>
+      <div class="chart-grid">
+        <div class="chart-card"><div class="chart-title">Region × Category Heatmap</div><img id="c-heatmap"/></div>
+        <div class="chart-card"><div class="chart-title">Rating Distribution</div><img id="c-rating"/></div>
+      </div>
+
+      <div class="section-title">🔬 Deep Dive</div>
+      <div class="chart-grid wide">
+        <div class="chart-card"><div class="chart-title">Discount vs Profit (colored by Sales volume)</div><img id="c-scatter"/></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COVID SECTION -->
+  <div id="covid-section" class="section">
+    <div id="covid-loader" class="loader">
+      <div class="spinner" style="border-top-color:var(--p2)"></div>
+      <p>Crunching epidemiological data…</p>
+    </div>
+    <div id="covid-content" style="display:none" class="fade-in">
+      <div class="section-title">🔢 Global Statistics</div>
+      <div id="covid-kpis" class="kpi-grid"></div>
+
+      <div class="section-title">📈 Case Trends</div>
+      <div class="chart-grid wide">
+        <div class="chart-card"><div class="chart-title">Monthly Cases by Country</div><img id="cv-trend"/></div>
+      </div>
+
+      <div class="section-title">💉 Vaccination & Fatality</div>
+      <div class="chart-grid">
+        <div class="chart-card"><div class="chart-title">Vaccination Rate (%)</div><img id="cv-vaccination"/></div>
+        <div class="chart-card"><div class="chart-title">Case Fatality Rate (%)</div><img id="cv-cfr"/></div>
+      </div>
+
+      <div class="section-title">💀 Mortality & Recovery</div>
+      <div class="chart-grid">
+        <div class="chart-card"><div class="chart-title">Monthly Deaths Heatmap</div><img id="cv-deaths"/></div>
+        <div class="chart-card"><div class="chart-title">Recovery Rate by Country</div><img id="cv-recovery"/></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Built with <strong>Python</strong> · Flask · Pandas · NumPy · Matplotlib · Seaborn · HTML/CSS/JS
+</footer>
+
+<script>
+let ecomLoaded = false, covidLoaded = false;
+
+async function loadEcom(){
+  if(ecomLoaded) return;
+  const res = await fetch('/api/ecommerce');
+  const data = await res.json();
+  // KPIs
+  const kpiDiv = document.getElementById('ecom-kpis');
+  kpiDiv.innerHTML = Object.entries(data.kpis).map(([k,v])=>
+    `<div class="kpi-card"><div class="kpi-label">${k}</div><div class="kpi-value">${v}</div></div>`
+  ).join('');
+  // Charts
+  const c = data.charts;
+  document.getElementById('c-category').src  = 'data:image/png;base64,'+c.category;
+  document.getElementById('c-trend').src     = 'data:image/png;base64,'+c.trend;
+  document.getElementById('c-heatmap').src   = 'data:image/png;base64,'+c.heatmap;
+  document.getElementById('c-rating').src    = 'data:image/png;base64,'+c.rating;
+  document.getElementById('c-scatter').src   = 'data:image/png;base64,'+c.scatter;
+  document.getElementById('c-pie').src       = 'data:image/png;base64,'+c.pie;
+  document.getElementById('ecom-loader').style.display='none';
+  document.getElementById('ecom-content').style.display='block';
+  ecomLoaded = true;
+}
+
+async function loadCovid(){
+  if(covidLoaded) return;
+  const res = await fetch('/api/covid');
+  const data = await res.json();
+  const kpiDiv = document.getElementById('covid-kpis');
+  kpiDiv.innerHTML = Object.entries(data.kpis).map(([k,v])=>
+    `<div class="kpi-card covid-kpi"><div class="kpi-label">${k}</div><div class="kpi-value">${v}</div></div>`
+  ).join('');
+  const c = data.charts;
+  document.getElementById('cv-trend').src      = 'data:image/png;base64,'+c.trend;
+  document.getElementById('cv-vaccination').src= 'data:image/png;base64,'+c.vaccination;
+  document.getElementById('cv-cfr').src        = 'data:image/png;base64,'+c.cfr;
+  document.getElementById('cv-deaths').src     = 'data:image/png;base64,'+c.deaths_heat;
+  document.getElementById('cv-recovery').src   = 'data:image/png;base64,'+c.recovery;
+  document.getElementById('covid-loader').style.display='none';
+  document.getElementById('covid-content').style.display='block';
+  covidLoaded = true;
+}
+
+function switchTab(tab, btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(tab+'-section').classList.add('active');
+  if(tab==='ecom') loadEcom();
+  else loadCovid();
+}
+
+// Load ecom on startup
+loadEcom();
+</script>
+</body>
+</html>

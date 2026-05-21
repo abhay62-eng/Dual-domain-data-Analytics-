@@ -1,0 +1,6 @@
+region,revenue_m,covid_impact,recovery_rate
+North,4.2,0.72,0.88
+South,3.8,0.65,0.79
+East,5.1,0.81,0.92
+West,4.7,0.78,0.9
+Central,2.9,0.6,0.75
